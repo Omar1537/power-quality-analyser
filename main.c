@@ -45,21 +45,35 @@ int main(int argc, char *argv[]) {
     double dc_B = compute_dc_B(samples, n);
     double dc_C = compute_dc_C(samples, n);
 
+    int clips_A = count_clipping_A(samples, n);
+    int clips_B = count_clipping_B(samples, n);
+    int clips_C = count_clipping_C(samples, n);
+
+    int tol_A = check_tolerance(rms_A);
+    int tol_B = check_tolerance(rms_B);
+    int tol_C = check_tolerance(rms_C);
+
     // Print results
     printf("\n----- PHASE A -----\n");
     printf("RMS voltage:        %.4f V\n", rms_A);
     printf("Peak to peak:       %.4f V\n", p2p_A);
     printf("DC offset (mean):   %.4f V\n", dc_A);
+    printf("Clipping events:    %d\n", clips_A);
+    printf("In tolerance:       %s\n", tol_A ? "YES" : "NO");
 
     printf("\n----- PHASE B -----\n");
     printf("RMS voltage:        %.4f V\n", rms_B);
     printf("Peak to peak:       %.4f V\n", p2p_B);
     printf("DC offset (mean):   %.4f V\n", dc_B);
+    printf("Clipping events:    %d\n", clips_B);
+    printf("In tolerance:       %s\n", tol_B ? "YES" : "NO");
 
     printf("\n----- PHASE C -----\n");
     printf("RMS voltage:        %.4f V\n", rms_C);
     printf("Peak to peak:       %.4f V\n", p2p_C);
     printf("DC offset (mean):   %.4f V\n", dc_C);
+    printf("Clipping events:    %d\n", clips_C);
+    printf("In tolerance:       %s\n", tol_C ? "YES" : "NO");
 
     // Don't forget to free the memory we got from malloc!
     free(samples);

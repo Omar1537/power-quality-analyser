@@ -49,4 +49,12 @@ double compute_dc_A(struct WaveformSample *samples, int n);
 double compute_dc_B(struct WaveformSample *samples, int n);
 double compute_dc_C(struct WaveformSample *samples, int n);
 
+// Count clipping events
+int count_clipping_A(struct WaveformSample *samples, int n);
+int count_clipping_B(struct WaveformSample *samples, int n);
+int count_clipping_C(struct WaveformSample *samples, int n);
+
+// Check if rms is within tolerance
+int check_tolerance(double rms);
+
 #endif

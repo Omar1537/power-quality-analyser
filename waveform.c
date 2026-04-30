@@ -119,3 +119,60 @@ double compute_dc_C(struct WaveformSample *samples, int n) {
     }
     return sum / n;
 }
+
+
+// ============================================================
+// Count clipping samples (where |v| >= 324.9)
+// ============================================================
+
+int count_clipping_A(struct WaveformSample *samples, int n) {
+    int count = 0;
+    int i;
+    for (i = 0; i < n; i = i + 1) {
+        double v = samples[i].phase_A_voltage;
+        // check absolute value against the limit
+        if (v >= CLIP_LIMIT || v <= -CLIP_LIMIT) {
+            count = count + 1;
+        }
+    }
+    return count;
+}
+
+int count_clipping_B(struct WaveformSample *samples, int n) {
+    int count = 0;
+    int i;
+    for (i = 0; i < n; i = i + 1) {
+        double v = samples[i].phase_B_voltage;
+        if (v >= CLIP_LIMIT || v <= -CLIP_LIMIT) {
+            count = count + 1;
+        }
+    }
+    return count;
+}
+
+int count_clipping_C(struct WaveformSample *samples, int n) {
+    int count = 0;
+    int i;
+    for (i = 0; i < n; i = i + 1) {
+        double v = samples[i].phase_C_voltage;
+        if (v >= CLIP_LIMIT || v <= -CLIP_LIMIT) {
+            count = count + 1;
+        }
+    }
+    return count;
+}
+
+
+// ============================================================
+// Tolerance check: is the RMS within +/- 10% of nominal?
+// ============================================================
+
+int check_tolerance(double rms) {
+    double lower = NOMINAL_VOLTAGE - TOLERANCE;
+    double upper = NOMINAL_VOLTAGE + TOLERANCE;
+    if (rms >= lower && rms <= upper) {
+        return 1;  // in tolerance
+    } else {
+        return 0;  // not in tolerance
+    }
+}
