@@ -39,4 +39,14 @@ double compute_rms_A(struct WaveformSample *samples, int n);
 double compute_rms_B(struct WaveformSample *samples, int n);
 double compute_rms_C(struct WaveformSample *samples, int n);
 
+// Peak to peak for each phase
+double compute_p2p_A(struct WaveformSample *samples, int n);
+double compute_p2p_B(struct WaveformSample *samples, int n);
+double compute_p2p_C(struct WaveformSample *samples, int n);
+
+// DC offset (mean voltage)
+double compute_dc_A(struct WaveformSample *samples, int n);
+double compute_dc_B(struct WaveformSample *samples, int n);
+double compute_dc_C(struct WaveformSample *samples, int n);
+
 #endif

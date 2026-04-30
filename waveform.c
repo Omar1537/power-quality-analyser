@@ -41,3 +41,81 @@ double compute_rms_C(struct WaveformSample *samples, int n) {
     }
     return sqrt(sum / n);
 }
+
+
+// ============================================================
+// Peak to peak = max - min
+// ============================================================
+
+double compute_p2p_A(struct WaveformSample *samples, int n) {
+    double max = samples[0].phase_A_voltage;
+    double min = samples[0].phase_A_voltage;
+    int i;
+    for (i = 1; i < n; i = i + 1) {
+        double v = samples[i].phase_A_voltage;
+        if (v > max) {
+            max = v;
+        }
+        if (v < min) {
+            min = v;
+        }
+    }
+    return max - min;
+}
+
+double compute_p2p_B(struct WaveformSample *samples, int n) {
+    double max = samples[0].phase_B_voltage;
+    double min = samples[0].phase_B_voltage;
+    int i;
+    for (i = 1; i < n; i = i + 1) {
+        double v = samples[i].phase_B_voltage;
+        if (v > max) max = v;
+        if (v < min) min = v;
+    }
+    return max - min;
+}
+
+double compute_p2p_C(struct WaveformSample *samples, int n) {
+    double max = samples[0].phase_C_voltage;
+    double min = samples[0].phase_C_voltage;
+    int i;
+    for (i = 1; i < n; i = i + 1) {
+        double v = samples[i].phase_C_voltage;
+        if (v > max) max = v;
+        if (v < min) min = v;
+    }
+    return max - min;
+}
+
+
+// ============================================================
+// DC offset (this is just the mean of the samples)
+// ============================================================
+// For a proper AC signal the mean should be basically zero
+
+double compute_dc_A(struct WaveformSample *samples, int n) {
+    double sum = 0.0;
+    int i;
+    for (i = 0; i < n; i = i + 1) {
+        sum = sum + samples[i].phase_A_voltage;
+    }
+    return sum / n;
+}
+
+double compute_dc_B(struct WaveformSample *samples, int n) {
+    double sum = 0.0;
+    int i;
+    for (i = 0; i < n; i = i + 1) {
+        sum = sum + samples[i].phase_B_voltage;
+    }
+    return sum / n;
+}
+
+double compute_dc_C(struct WaveformSample *samples, int n) {
+    double sum = 0.0;
+    int i;
+    for (i = 0; i < n; i = i + 1) {
+        sum = sum + samples[i].phase_C_voltage;
+    }
+    return sum / n;
+}
