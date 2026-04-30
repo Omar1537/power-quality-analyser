@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <dirent.h>
 
 
 // ============================================================
@@ -247,5 +248,63 @@ int write_report(char *filename, char *source, struct WaveformSample *samples, i
     fprintf(fp, "\n=================================================\n");
 
     fclose(fp);
+    return 0;
+}
+
+
+// ============================================================
+// Batch mode - process every CSV in a folder (Distinction)
+// ============================================================
+
+int process_directory(char *dirname) {
+
+    DIR *d = opendir(dirname);
+    if (d == NULL) {
+        printf("ERROR: could not open directory '%s'\n", dirname);
+        return 1;
+    }
+
+    // allocate one big buffer we'll reuse for each file
+    struct WaveformSample *samples = malloc(MAX_SAMPLES * sizeof(struct WaveformSample));
+    if (samples == NULL) {
+        printf("ERROR: could not allocate memory\n");
+        closedir(d);
+        return 1;
+    }
+
+    int files_done = 0;
+    struct dirent *entry;
+    while ((entry = readdir(d)) != NULL) {
+
+        // only process files that end in .csv
+        int len = strlen(entry->d_name);
+        if (len < 4) continue;
+        if (strcmp(entry->d_name + len - 4, ".csv") != 0) continue;
+
+        // build the input path like "dir/file.csv"
+        char input_path[300];
+        sprintf(input_path, "%s/%s", dirname, entry->d_name);
+
+        // build the output path like "dir/file_results.txt"
+        // we need to chop off the ".csv" and put "_results.txt"
+        char output_path[300];
+        char basename[200];
+        strcpy(basename, entry->d_name);
+        basename[len - 4] = '\0';  // chop the .csv off
+        sprintf(output_path, "%s/%s_results.txt", dirname, basename);
+
+        printf("\nProcessing: %s\n", input_path);
+        int n = load_csv(input_path, samples);
+        if (n > 0) {
+            write_report(output_path, input_path, samples, n);
+            printf("Wrote: %s\n", output_path);
+            files_done = files_done + 1;
+        }
+    }
+
+    free(samples);
+    closedir(d);
+
+    printf("\nDone. Processed %d file(s).\n", files_done);
     return 0;
 }

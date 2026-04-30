@@ -11,4 +11,7 @@ int load_csv(char *filename, struct WaveformSample *samples);
 // Returns 0 if it worked, 1 if not
 int write_report(char *filename, char *source, struct WaveformSample *samples, int n);
 
+// Process all CSV files in a directory (Distinction extension)
+int process_directory(char *dirname);
+
 #endif
