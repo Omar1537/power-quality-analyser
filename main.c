@@ -28,12 +28,19 @@ int main(int argc, char *argv[]) {
     // Load the CSV file
     int n = load_csv(input_file, samples);
     if (n < 0) {
-        // loading failed, free the memory and exit
         free(samples);
         return 1;
     }
 
-    printf("Loaded %d samples successfully\n", n);
+    // Compute RMS voltage for each phase
+    double rms_A = compute_rms_A(samples, n);
+    double rms_B = compute_rms_B(samples, n);
+    double rms_C = compute_rms_C(samples, n);
+
+    printf("\nRMS voltage results:\n");
+    printf("  Phase A: %.4f V\n", rms_A);
+    printf("  Phase B: %.4f V\n", rms_B);
+    printf("  Phase C: %.4f V\n", rms_C);
 
     // Don't forget to free the memory we got from malloc!
     free(samples);

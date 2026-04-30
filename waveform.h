@@ -31,4 +31,12 @@ struct WaveformSample {
 };
 
 
+// Function prototypes
+
+// Compute RMS for each phase (one function per phase because I wrote them
+// separately and then it seemed fine to leave them)
+double compute_rms_A(struct WaveformSample *samples, int n);
+double compute_rms_B(struct WaveformSample *samples, int n);
+double compute_rms_C(struct WaveformSample *samples, int n);
+
 #endif
