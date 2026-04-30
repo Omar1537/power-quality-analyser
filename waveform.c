@@ -220,3 +220,57 @@ int check_tolerance(double rms) {
         return 0;  // not in tolerance
     }
 }
+
+
+// ============================================================
+// Status flags byte (Distinction extension)
+// ============================================================
+// Takes the three conditions and packs them into a single byte
+// using bitwise OR. Each bit means one thing.
+
+unsigned char get_status_flags(int clips, int in_tol, double dc) {
+    unsigned char flags = 0;
+
+    // bit 0 if there is any clipping
+    if (clips > 0) {
+        flags = flags | FLAG_CLIP;
+    }
+
+    // bit 1 if RMS is out of tolerance
+    if (in_tol == 0) {
+        flags = flags | FLAG_TOL;
+    }
+
+    // bit 2 if DC offset is more than 1 volt away from zero
+    // (pure AC should have a mean of 0)
+    if (dc > 1.0 || dc < -1.0) {
+        flags = flags | FLAG_DC;
+    }
+
+    return flags;
+}
+
+
+// ============================================================
+// Bubble sort to put the biggest |values| first (Distinction)
+// ============================================================
+// I chose bubble sort because it was the first sort we covered
+// in class and I understand it. It's O(n^2) which is fine for 1000.
+// Sorting by absolute value because the biggest peaks matter, not
+// the sign.
+
+void bubble_sort_by_abs(double *arr, int n) {
+    int i, j;
+    // outer loop: each pass bubbles the smallest item to the end
+    for (i = 0; i < n - 1; i = i + 1) {
+        for (j = 0; j < n - 1 - i; j = j + 1) {
+            // if the next one has a bigger abs value, swap them
+            // (so biggest ends up at the front)
+            if (fabs(arr[j]) < fabs(arr[j + 1])) {
+                double temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+        }
+    }
+}

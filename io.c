@@ -75,7 +75,10 @@ int load_csv(char *filename, struct WaveformSample *samples) {
 // ============================================================
 // Write the report to a file
 // ============================================================
-// This function does all three phases and then a summary.
+// This function is a bit long because it has to do all three
+// phases and then the summary. I thought about splitting it
+// into sub-functions but it was easier to keep it together so
+// I could see what the output was going to look like.
 
 int write_report(char *filename, char *source, struct WaveformSample *samples, int n) {
 
@@ -110,6 +113,10 @@ int write_report(char *filename, char *source, struct WaveformSample *samples, i
     int tol_B = check_tolerance(rms_B);
     int tol_C = check_tolerance(rms_C);
 
+    unsigned char flags_A = get_status_flags(clips_A, tol_A, dc_A);
+    unsigned char flags_B = get_status_flags(clips_B, tol_B, dc_B);
+    unsigned char flags_C = get_status_flags(clips_C, tol_C, dc_C);
+
     // ---- header ----
     fprintf(fp, "=================================================\n");
     fprintf(fp, "   POWER QUALITY ANALYSIS REPORT\n");
@@ -132,6 +139,20 @@ int write_report(char *filename, char *source, struct WaveformSample *samples, i
     } else {
         fprintf(fp, "In tolerance:       NO\n");
     }
+    // print status byte in binary (8 bits)
+    fprintf(fp, "Status byte:        ");
+    int b;
+    for (b = 7; b >= 0; b = b - 1) {
+        if ((flags_A >> b) & 1) {
+            fprintf(fp, "1");
+        } else {
+            fprintf(fp, "0");
+        }
+    }
+    fprintf(fp, " (0x%02X)\n", flags_A);
+    if (flags_A & FLAG_CLIP) fprintf(fp, "  -> clipping detected\n");
+    if (flags_A & FLAG_TOL)  fprintf(fp, "  -> out of tolerance\n");
+    if (flags_A & FLAG_DC)   fprintf(fp, "  -> DC offset present\n");
     fprintf(fp, "\n");
 
     // ---- phase B ----
@@ -147,6 +168,15 @@ int write_report(char *filename, char *source, struct WaveformSample *samples, i
     } else {
         fprintf(fp, "In tolerance:       NO\n");
     }
+    fprintf(fp, "Status byte:        ");
+    for (b = 7; b >= 0; b = b - 1) {
+        if ((flags_B >> b) & 1) fprintf(fp, "1");
+        else fprintf(fp, "0");
+    }
+    fprintf(fp, " (0x%02X)\n", flags_B);
+    if (flags_B & FLAG_CLIP) fprintf(fp, "  -> clipping detected\n");
+    if (flags_B & FLAG_TOL)  fprintf(fp, "  -> out of tolerance\n");
+    if (flags_B & FLAG_DC)   fprintf(fp, "  -> DC offset present\n");
     fprintf(fp, "\n");
 
     // ---- phase C ----
@@ -162,6 +192,31 @@ int write_report(char *filename, char *source, struct WaveformSample *samples, i
     } else {
         fprintf(fp, "In tolerance:       NO\n");
     }
+    fprintf(fp, "Status byte:        ");
+    for (b = 7; b >= 0; b = b - 1) {
+        if ((flags_C >> b) & 1) fprintf(fp, "1");
+        else fprintf(fp, "0");
+    }
+    fprintf(fp, " (0x%02X)\n", flags_C);
+    if (flags_C & FLAG_CLIP) fprintf(fp, "  -> clipping detected\n");
+    if (flags_C & FLAG_TOL)  fprintf(fp, "  -> out of tolerance\n");
+    if (flags_C & FLAG_DC)   fprintf(fp, "  -> DC offset present\n");
+    fprintf(fp, "\n");
+
+    // ---- top 5 biggest samples (uses bubble sort) ----
+    // Make a copy of phase A voltages into a plain double array
+    // so we can sort them without messing up the main data
+    double sorted[MAX_SAMPLES];
+    int i;
+    for (i = 0; i < n; i = i + 1) {
+        sorted[i] = samples[i].phase_A_voltage;
+    }
+    bubble_sort_by_abs(sorted, n);
+
+    fprintf(fp, "Top 5 Phase A samples by absolute value:\n");
+    for (i = 0; i < 5 && i < n; i = i + 1) {
+        fprintf(fp, "  %d. %.4f V\n", i + 1, sorted[i]);
+    }
     fprintf(fp, "\n");
 
     // ---- summary ----
@@ -173,6 +228,20 @@ int write_report(char *filename, char *source, struct WaveformSample *samples, i
         fprintf(fp, "All phases in tolerance: YES\n");
     } else {
         fprintf(fp, "All phases in tolerance: NO\n");
+    }
+
+    unsigned char all_flags = flags_A | flags_B | flags_C;
+    fprintf(fp, "Combined status flags: 0x%02X\n", all_flags);
+
+    fprintf(fp, "\nVerdict: ");
+    if (all_flags == 0) {
+        fprintf(fp, "OK, everything looks fine\n");
+    } else if (all_flags & FLAG_CLIP) {
+        fprintf(fp, "PROBLEM - the signal is clipping\n");
+    } else if (all_flags & FLAG_TOL) {
+        fprintf(fp, "PROBLEM - out of tolerance\n");
+    } else {
+        fprintf(fp, "Warning - some status flags are set\n");
     }
 
     fprintf(fp, "\n=================================================\n");

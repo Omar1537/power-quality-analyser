@@ -16,6 +16,12 @@
 // Clipping threshold from the brief
 #define CLIP_LIMIT 324.9
 
+// Bitwise flag values for the status byte
+// bit 0 = clipping, bit 1 = out of tolerance, bit 2 = DC offset
+#define FLAG_CLIP 1
+#define FLAG_TOL 2
+#define FLAG_DC 4
+
 
 // This struct holds one row of the CSV file
 // All the fields are doubles because we need the precision
@@ -61,5 +67,11 @@ int count_clipping_C(struct WaveformSample *samples, int n);
 
 // Check if rms is within tolerance
 int check_tolerance(double rms);
+
+// Work out status flags byte (Distinction extension)
+unsigned char get_status_flags(int clips, int in_tol, double dc);
+
+// Sort an array of doubles by absolute value, biggest first (Distinction)
+void bubble_sort_by_abs(double *arr, int n);
 
 #endif
