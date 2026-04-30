@@ -1,0 +1,46 @@
+# ---- CLion / JetBrains ----
+.idea/
+*.iml
+
+# ---- CMake ----
+cmake-build-debug/
+cmake-build-release/
+cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+cmake_install.cmake
+Makefile
+*.cmake
+!CMakeLists.txt
+
+# ---- Compiled binaries ----
+*.o
+*.obj
+*.exe
+*.out
+analyser
+analyser.exe
+
+# ---- Generated reports (these are program output, not source) ----
+results.txt
+*_results.txt
+
+# ---- Word / Office temp + lock files ----
+~$*
+*.tmp
+
+# ---- Logbook is a Blackboard deliverable, not a code-repo file ----
+# (Comment this line out if you decide to include it in the repo at the end)
+*.docx
+
+# ---- OS noise ----
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# ---- Editor backups ----
+*~
+*.swp
+*.swo
