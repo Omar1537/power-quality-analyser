@@ -98,6 +98,10 @@ int write_report(char *filename, char *source, struct WaveformSample *samples, i
     double dc_B = compute_dc_B(samples, n);
     double dc_C = compute_dc_C(samples, n);
 
+    double var_A = compute_variance_A(samples, n);
+    double var_B = compute_variance_B(samples, n);
+    double var_C = compute_variance_C(samples, n);
+
     int clips_A = count_clipping_A(samples, n);
     int clips_B = count_clipping_B(samples, n);
     int clips_C = count_clipping_C(samples, n);
@@ -120,6 +124,8 @@ int write_report(char *filename, char *source, struct WaveformSample *samples, i
     fprintf(fp, "RMS voltage:        %.4f V\n", rms_A);
     fprintf(fp, "Peak to peak:       %.4f V\n", p2p_A);
     fprintf(fp, "DC offset (mean):   %.4f V\n", dc_A);
+    fprintf(fp, "Variance:           %.4f V^2\n", var_A);
+    fprintf(fp, "Std deviation:      %.4f V\n", sqrt(var_A));
     fprintf(fp, "Clipping events:    %d\n", clips_A);
     if (tol_A == 1) {
         fprintf(fp, "In tolerance:       YES\n");
@@ -133,6 +139,8 @@ int write_report(char *filename, char *source, struct WaveformSample *samples, i
     fprintf(fp, "RMS voltage:        %.4f V\n", rms_B);
     fprintf(fp, "Peak to peak:       %.4f V\n", p2p_B);
     fprintf(fp, "DC offset (mean):   %.4f V\n", dc_B);
+    fprintf(fp, "Variance:           %.4f V^2\n", var_B);
+    fprintf(fp, "Std deviation:      %.4f V\n", sqrt(var_B));
     fprintf(fp, "Clipping events:    %d\n", clips_B);
     if (tol_B == 1) {
         fprintf(fp, "In tolerance:       YES\n");
@@ -146,6 +154,8 @@ int write_report(char *filename, char *source, struct WaveformSample *samples, i
     fprintf(fp, "RMS voltage:        %.4f V\n", rms_C);
     fprintf(fp, "Peak to peak:       %.4f V\n", p2p_C);
     fprintf(fp, "DC offset (mean):   %.4f V\n", dc_C);
+    fprintf(fp, "Variance:           %.4f V^2\n", var_C);
+    fprintf(fp, "Std deviation:      %.4f V\n", sqrt(var_C));
     fprintf(fp, "Clipping events:    %d\n", clips_C);
     if (tol_C == 1) {
         fprintf(fp, "In tolerance:       YES\n");

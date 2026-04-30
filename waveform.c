@@ -122,6 +122,50 @@ double compute_dc_C(struct WaveformSample *samples, int n) {
 
 
 // ============================================================
+// Variance (and std dev is sqrt of variance, done in main)
+// ============================================================
+// Variance = mean of squared differences from the mean
+// I do two passes: first to get the mean, then squared differences
+// I read that the one pass version gives wrong answers sometimes
+// so I just went with this
+
+double compute_variance_A(struct WaveformSample *samples, int n) {
+    // first pass: work out the mean
+    double mean = compute_dc_A(samples, n);
+    // second pass: add up (value - mean) squared
+    double sum = 0.0;
+    int i;
+    for (i = 0; i < n; i = i + 1) {
+        double diff = samples[i].phase_A_voltage - mean;
+        sum = sum + diff * diff;
+    }
+    return sum / n;
+}
+
+double compute_variance_B(struct WaveformSample *samples, int n) {
+    double mean = compute_dc_B(samples, n);
+    double sum = 0.0;
+    int i;
+    for (i = 0; i < n; i = i + 1) {
+        double diff = samples[i].phase_B_voltage - mean;
+        sum = sum + diff * diff;
+    }
+    return sum / n;
+}
+
+double compute_variance_C(struct WaveformSample *samples, int n) {
+    double mean = compute_dc_C(samples, n);
+    double sum = 0.0;
+    int i;
+    for (i = 0; i < n; i = i + 1) {
+        double diff = samples[i].phase_C_voltage - mean;
+        sum = sum + diff * diff;
+    }
+    return sum / n;
+}
+
+
+// ============================================================
 // Count clipping samples (where |v| >= 324.9)
 // ============================================================
 
