@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 
 // ============================================================
@@ -68,4 +69,104 @@ int load_csv(char *filename, struct WaveformSample *samples) {
 
     printf("Loaded %d samples OK\n", count);
     return count;
+}
+
+
+// ============================================================
+// Write the report to a file
+// ============================================================
+// This function does all three phases and then a summary.
+
+int write_report(char *filename, char *source, struct WaveformSample *samples, int n) {
+
+    FILE *fp = fopen(filename, "w");
+    if (fp == NULL) {
+        printf("ERROR: could not open output file\n");
+        return 1;
+    }
+
+    // compute everything first so we can print it neatly
+    double rms_A = compute_rms_A(samples, n);
+    double rms_B = compute_rms_B(samples, n);
+    double rms_C = compute_rms_C(samples, n);
+
+    double p2p_A = compute_p2p_A(samples, n);
+    double p2p_B = compute_p2p_B(samples, n);
+    double p2p_C = compute_p2p_C(samples, n);
+
+    double dc_A = compute_dc_A(samples, n);
+    double dc_B = compute_dc_B(samples, n);
+    double dc_C = compute_dc_C(samples, n);
+
+    int clips_A = count_clipping_A(samples, n);
+    int clips_B = count_clipping_B(samples, n);
+    int clips_C = count_clipping_C(samples, n);
+
+    int tol_A = check_tolerance(rms_A);
+    int tol_B = check_tolerance(rms_B);
+    int tol_C = check_tolerance(rms_C);
+
+    // ---- header ----
+    fprintf(fp, "=================================================\n");
+    fprintf(fp, "   POWER QUALITY ANALYSIS REPORT\n");
+    fprintf(fp, "=================================================\n");
+    fprintf(fp, "\n");
+    fprintf(fp, "Source file: %s\n", source);
+    fprintf(fp, "Number of samples: %d\n", n);
+    fprintf(fp, "\n");
+
+    // ---- phase A ----
+    fprintf(fp, "----- PHASE A -----\n");
+    fprintf(fp, "RMS voltage:        %.4f V\n", rms_A);
+    fprintf(fp, "Peak to peak:       %.4f V\n", p2p_A);
+    fprintf(fp, "DC offset (mean):   %.4f V\n", dc_A);
+    fprintf(fp, "Clipping events:    %d\n", clips_A);
+    if (tol_A == 1) {
+        fprintf(fp, "In tolerance:       YES\n");
+    } else {
+        fprintf(fp, "In tolerance:       NO\n");
+    }
+    fprintf(fp, "\n");
+
+    // ---- phase B ----
+    fprintf(fp, "----- PHASE B -----\n");
+    fprintf(fp, "RMS voltage:        %.4f V\n", rms_B);
+    fprintf(fp, "Peak to peak:       %.4f V\n", p2p_B);
+    fprintf(fp, "DC offset (mean):   %.4f V\n", dc_B);
+    fprintf(fp, "Clipping events:    %d\n", clips_B);
+    if (tol_B == 1) {
+        fprintf(fp, "In tolerance:       YES\n");
+    } else {
+        fprintf(fp, "In tolerance:       NO\n");
+    }
+    fprintf(fp, "\n");
+
+    // ---- phase C ----
+    fprintf(fp, "----- PHASE C -----\n");
+    fprintf(fp, "RMS voltage:        %.4f V\n", rms_C);
+    fprintf(fp, "Peak to peak:       %.4f V\n", p2p_C);
+    fprintf(fp, "DC offset (mean):   %.4f V\n", dc_C);
+    fprintf(fp, "Clipping events:    %d\n", clips_C);
+    if (tol_C == 1) {
+        fprintf(fp, "In tolerance:       YES\n");
+    } else {
+        fprintf(fp, "In tolerance:       NO\n");
+    }
+    fprintf(fp, "\n");
+
+    // ---- summary ----
+    fprintf(fp, "----- SUMMARY -----\n");
+    int total_clips = clips_A + clips_B + clips_C;
+    fprintf(fp, "Total clipping events: %d\n", total_clips);
+
+    if (tol_A && tol_B && tol_C) {
+        fprintf(fp, "All phases in tolerance: YES\n");
+    } else {
+        fprintf(fp, "All phases in tolerance: NO\n");
+    }
+
+    fprintf(fp, "\n=================================================\n");
+
+    fclose(fp);
+    return 0;
 }
